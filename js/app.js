@@ -100,7 +100,7 @@ function checkForTie() {
     }
 }
 
-function swiychPlayer() {
+function switchPlayer() {
     if (!winner) {
         turn = turn === 'X' ? 'O' : 'X'
     }
