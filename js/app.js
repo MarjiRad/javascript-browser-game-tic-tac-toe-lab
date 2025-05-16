@@ -24,7 +24,7 @@ let tie = null;
 
 const squareEls = document.querySelectorAll('.sqr');
 const messageEl = document.querySelector('#message');
-const squareIndex = document.querySelectorAll
+//const squareIndex = document.querySelectorAll
 
 
 /*-------------------------------- Functions --------------------------------*/
@@ -43,40 +43,76 @@ function render() {
     console.log("render");
 };
 
-function updateBoard(element, index) {
-    for (let i = 0; i < squareEls.length; i++) {
-        squareEls[i].innerText = board[i]
-    }
+function updateBoard() {
+        squareEls.forEach((square, idx) => {
+            square.innerText = board[idx];
+        });
     console.log("board", board);
 };
 
 
 function updateMessage() {
-    if (winner == false && tie == false) {
-        message = "Player "+ turn+ "'s turn";
-    } else if (winner == false && tie == true) {
-        message ="it's a tie";
+    if (winner) {
+        messageEl.innerText = `Player ${turn} wins!`;
+    } else if (tie) {
+        messageEl.innerText = `It's a tie!`;
     } else {
-        message ="Player " + winner+ " wins!";
+        messageEl.innerText = `Player ${turn}'s a turn`;
     }
-    messageEl.innerText = message
-    console.log("winner " + winner + " tie " + tie)
 }
+
 
 function handleClick(event) {
-    squareEls.forEach((sqr) => {
-        sqr.addEventListener('click', (event) => {
-
-        })
-    })
+    const idx = parseInt(event.target.id);
+    if (board[idx] !== '' || winner)
+        return;
+    placePiece(idx);
+    checkForWinner();
+    checkForTie();
+    switchPlayer();
+    render();
 }
 
-function placePiece(index) {
 
+
+function placePiece(index) {
+    board[index] = turn;
+}
+
+
+function checkForWinner() {
+    for (let combo of winningCombos) {
+        const [a, b, c] = combo;
+        if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+            winner =true;
+            return;
+        }
+    }
+    winner = false;
+}
+
+
+function checkForTie() {
+    if(!board.includes('') && !winner) {
+        tie = true;
+    } else {
+        tie = false;
+    }
+}
+
+function swiychPlayer() {
+    if (!winner) {
+        turn = turn === 'X' ? 'O' : 'X'
+    }
 }
 
 /*----------------------------- Event Listeners -----------------------------*/
- init()
+squareEls.forEach(square => {
+    square.addEventListener('click', handleClick);
+});
+
+//start Game
+init();
 
 
 //1) Define the required variables used to track the state of the game.
